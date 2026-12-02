@@ -90,6 +90,16 @@ def start_gunicorn(
         entrypoint.insert(1, "--reload")
     if "--reuse-port" not in entrypoint:
         entrypoint.insert(1, "--reuse-port")
+    # The control socket runs in a thread of the gunicorn master. On macOS, a process that
+    # ever had a thread counts as multi-threaded, so every worker forked afterward (e.g. by
+    # --reload) is killed by the Objective-C fork safety check as soon as it initializes
+    # an Objective-C class. The dev server doesn't need the control socket anyway.
+    if (
+        not args.control_socket
+        and "--no-control-socket" not in entrypoint
+        and utils.gunicorn_has_control_socket()
+    ):
+        entrypoint.insert(1, "--no-control-socket")
 
     entrypoint.extend(["--timeout", str(args.timeout)])
 
@@ -191,6 +201,12 @@ def main():
         type=int,
         default=60,
         help='Time is seconds before gunicorn abort a request'
+    )
+    argument_parser.add_argument(
+        '--control_socket',
+        action='store_true',
+        help='Keep the control socket of gunicorn>=25.1 enabled. By default, it is disabled, '
+             'because on macOS its thread makes workers crash after a reload.'
     )
     argument_parser.add_argument(
         '-V', '--version',

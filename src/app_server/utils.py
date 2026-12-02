@@ -20,6 +20,15 @@ def patch_gunicorn():
         ))
 
 
+def gunicorn_has_control_socket() -> bool:
+    """Check whether the installed gunicorn has the control socket (added in 25.1.0).
+
+    :return: True if gunicorn supports ``--no-control-socket``.
+    """
+    import gunicorn
+    return gunicorn.version_info >= (25, 1)
+
+
 def set_env_vars(application_id: str, args: argparse.Namespace, app_yaml: dict):
     """set necessary environment variables"""
     # First, merge the app.yaml into the environment so that the variables

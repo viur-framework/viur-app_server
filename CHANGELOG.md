@@ -1,6 +1,9 @@
 # Changelog
 
 This file documents any relevant changes.
+## [1.0.5] - 2026-12-02
+- fix: Loosen `gunicorn` requirement to `>=23,<28` #14
+
 ## [1.0.4] - 2026-10-21
 - fix: Stop orphaned gunicorn masters on reload #13
 
